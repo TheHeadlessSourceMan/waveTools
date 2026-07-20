@@ -77,7 +77,7 @@ class CurveInstance(typing.Generic[CurveValueT]):
         startTime:typing.Union[None,datetime.datetime,datetime.timedelta]=None,
         endTime:typing.Union[None,datetime.datetime,datetime.timedelta]=None,
         maxTime:typing.Union[None,datetime.datetime,datetime.timedelta]=None
-        )->"CurveInstance":
+        )->"CurveInstance[CurveValueT]":
         """
         Cut this into a window
 

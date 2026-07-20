@@ -63,7 +63,7 @@ class DiscretePointCurve(CurveBase[CurveValueT]):
     extend=append
     concatinate=append
 
-    def valueAt(self,position:CurveTimeValue)->CurveValueT:
+    def valueAt(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """

@@ -3,17 +3,14 @@ Common base class for all curves
 """
 import typing
 from abc import abstractmethod
+from businessMud import Percent
+from curves.curveTime import CurveTimeValue
 import numpy as np
 from .percent import PercentCompatible,asPercent
 from .errors import NonDiscreteCurveException
+from rangeTools import NumberLike
 if typing.TYPE_CHECKING:
-    from splineCurve import SplineCurve
-
-
-class NumberLike(typing.Protocol):
-    """
-    TODO:I have a better implementaion of this elsewhere
-    """
+    from .splineCurve import SplineCurve
 
 CurveCompatible=typing.Union[
     float,int,
@@ -34,13 +31,16 @@ def asCurve(curve:CurveCompatible):
     from .discretePointCurve import DiscretePointCurve
     return DiscretePointCurve(curve)
 
-CurveTimeValue=float
 
 CurveValueT=typing.TypeVar("CurveValueT",bound=NumberLike)
 class CurveBase(typing.Generic[CurveValueT]):
     """
     Common base class for all curves
     """
+    def __init__(self):
+        self.start=0
+        self.end=float("Inf")
+
     @property
     def length(self)->CurveTimeValue:
         """
@@ -52,20 +52,6 @@ class CurveBase(typing.Generic[CurveValueT]):
     @length.setter
     def length(self,length:CurveTimeValue):
         self.end=self.start+length
-
-    @property
-    def start(self)->CurveTimeValue:
-        """
-        Start time of the curve
-        """
-        return 0
-
-    @property
-    def end(self)->CurveTimeValue:
-        """
-        End time of the curve
-        """
-        return float("Inf")
 
     @property
     def timeShift(self)->CurveTimeValue:
@@ -84,25 +70,25 @@ class CurveBase(typing.Generic[CurveValueT]):
             and self.end!=float("Inf")
 
     @property
-    def stdev(self)->float:
+    def stdev(self)->CurveValueT:
         """
         Standard deviation
         """
         return np.std(self.samples())
 
     @property
-    def mean(self)->float:
+    def mean(self)->CurveValueT:
         """
         Arithmatic mean
         """
         return np.mean(self.samples())
 
     @property
-    def cov(self)->CurveValueT:
+    def cov(self)->Percent:
         """
         Coeffiencent of Variation
         """
-        return self.mean/self.stdev
+        return Percent(self.mean/self.stdev)
 
     def correlate(self,other:CurveCompatible)->float:
         """
@@ -114,23 +100,23 @@ class CurveBase(typing.Generic[CurveValueT]):
         """
         Compare with another curve and return an r-squared value
         """
-        self.correlate(other)
+        return self.correlate(other)
     def rSquared(self,other:CurveCompatible)->float:
         """
         Compare with another curve and return an r-squared value
         """
-        self.correlate(other)
+        return self.correlate(other)
 
     @abstractmethod
-    def valueAt(self,position:CurveTimeValue)->CurveValueT:
+    def valueAt(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """
-    def at(self,position:CurveTimeValue)->CurveValueT:
+    def at(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """
-        return self.valueAt(position)
+        return self.valueAt(t)
 
     def samples(self,
         start:typing.Optional[CurveTimeValue]=None,
@@ -206,6 +192,8 @@ class CurveBase(typing.Generic[CurveValueT]):
         percentError=asPercent(percentError)
         from scipy.interpolate import UnivariateSpline
         from .splineCurve import SplineCurve
+        if isinstance(self,SplineCurve):
+            return self
         # convert from percent error to S
         x=np.array(range(len(self.samples())))
         allowedDeviation=percentError*self.rangeAmount

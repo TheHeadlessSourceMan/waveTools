@@ -37,7 +37,7 @@ class GaussianCurve(CurveBase[CurveValueT]):
         """
         return self.stdev
 
-    def valueAt(self,position:CurveTimeValue)->CurveValueT:
+    def valueAt(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """

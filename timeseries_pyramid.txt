@@ -1,0 +1,37 @@
+time data pyramidding
+    point
+        average value
+        optional min, max, etc
+        (possibly a wavelet representing this point at this time)
+    pyramid
+        parentpyramid
+        untiltimestamp
+        timedelta
+        cumulativepoint
+        points[]
+        add(point):
+            append point until timestamp
+            then calculate cumulitive point for this timespan
+            add that to parent pyramid
+    operation
+        updating parents continuiously incourrs a lot of overhead
+        better to update when either
+            a) latest data is requested
+            b) gethering for that time period is complete
+    past,present,future
+        any data where gathering is complete is past
+        any data where gathering is still ongoing is present and has a "churrent" pointer to it
+    NOTE: not necessarily will lesser epochs fit perfectly into greater ones
+        eg, 7 days in a week, doesn't line up directly 28-30 days in a month, therefore
+        month and week are both parent epocs of day... though month still has a conceptual link
+        to each of its months
+    For custom ranges (eg 10 days), either
+        a) a new epoch is created (if it's going to be used regularly)
+        b) statistical data is simply added up on-the-fly
+    alltime (NOTE: this is conceptual tree, but data flows up)
+        years
+            months
+                days
+                    hours
+                        minutes
+                            seconds

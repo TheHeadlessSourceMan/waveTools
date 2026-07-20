@@ -76,7 +76,7 @@ class SplineCurve(CurveBase[CurveValueT]):
             raise TypeError(f"Unsupported operation with {type(other)}")
         return SplineCurve[CurveValueT](result_samples)
 
-    def valueAt(self,position:CurveTimeValue)->CurveValueT:
+    def valueAt(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """

@@ -60,7 +60,7 @@ class QuadraticCurve(CurveBase[CurveValueT]):
         return poly(x)
     __call__=solve
 
-    def valueAt(self,position:CurveTimeValue)->CurveValueT:
+    def valueAt(self,t:CurveTimeValue)->CurveValueT:
         """
         Get value at a given point
         """
