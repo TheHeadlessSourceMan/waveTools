@@ -3,12 +3,12 @@
 A time series data structure that stores a sequence of values.
 """
 import typing
-from waveTools.curves.discretePointCurve import (
-    DiscretePointCurve,CurveValueT)
 from dateTools import (
     DateTime, TimeDeltaCompatible,TimeDelta,asTimeDelta,
     DateTimeCompatible,asDateTime,
     DateRange)
+from waveTools.curves.discretePointCurve import (
+    DiscretePointCurve,CurveValueT)
 
 
 class TimeSeriesData( # type: ignore
@@ -32,6 +32,31 @@ class TimeSeriesData( # type: ignore
             raise ValueError("Cannot specify both period and endTime")
         self.dateRange=DateRange((startTime,endTime))
         self._data=list(data)
+
+    def getWaveSection(self,
+        startDate:typing.Optional[DateTimeCompatible]=None,
+        endDate:typing.Optional[DateTimeCompatible]=None
+        )->typing.Iterable[CurveValueT]:
+        """
+        Given a wave where each point is a day of the year,
+        yield only the section between startDate and endDate.
+        """
+        if startDate is None:
+            startIdx=0
+        else:
+            startDate=asDateTime(startDate)
+            startIdx=startDate.dayOfYear
+        if endDate is None:
+            endIdx=-1
+        else:
+            endDate=asDateTime(endDate)
+            endIdx=endDate.dayOfYear
+        for i,v in enumerate(self._data):
+            if i<startIdx:
+                continue
+            if endIdx>0 and i>=endIdx:
+                break
+            yield v
 
     @property
     def startTime(self)->DateTime:
