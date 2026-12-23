@@ -7,7 +7,7 @@ import typing
 CurveTimeValue=float
 CurveTimeValueT=typing.TypeVar("CurveTimeValueT",bound=CurveTimeValue)
 
-def asSeconds(curveTimeValue:CurveTimeValueT)->float:
+def asSeconds[CurveTimeValueT](curveTimeValue:CurveTimeValueT)->float:
     """
     Convert a curve time value to seconds
     """

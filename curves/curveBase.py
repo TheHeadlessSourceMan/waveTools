@@ -3,22 +3,22 @@ Common base class for all curves
 """
 import typing
 from abc import abstractmethod
-from businessMud import Percent
-from curves.curveTime import CurveTimeValue
+from businessMud import Percent,PercentCompatible,asPercent
 import numpy as np
-from .percent import PercentCompatible,asPercent
-from .errors import NonDiscreteCurveException
 from rangeTools import NumberLike
+from .errors import NonDiscreteCurveException
 if typing.TYPE_CHECKING:
     from .splineCurve import SplineCurve
+    from .curveTime import CurveTimeValue
 
 CurveCompatible=typing.Union[
     float,int,
     np.ndarray,
-    "CurveBase",
+    "CurveBase[CurveCompatible]",
     typing.Iterable["CurveCompatible"]]
 
-def asCurve(curve:CurveCompatible):
+def asCurve(curve:CurveCompatible
+    )->"CurveBase[typing.Any]":
     """
     Create a curve from the data given.
 
@@ -183,7 +183,7 @@ class CurveBase(typing.Generic[CurveValueT]):
 
     def toSpline(self,
         percentError:PercentCompatible=0.80
-        )->"SplineCurve":
+        )->"SplineCurve[CurveValueT]":
         """
         Convert to a spline curve
 
@@ -200,4 +200,4 @@ class CurveBase(typing.Generic[CurveValueT]):
         s=len(self.samples())*(allowedDeviation**2)
         # create the spline
         spline=UnivariateSpline(x,self.samples(),s=s)
-        return SplineCurve(spline)
+        return SplineCurve[CurveValueT](spline)
