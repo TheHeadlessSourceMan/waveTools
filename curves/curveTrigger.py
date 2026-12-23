@@ -6,19 +6,27 @@ time, value, or curve, or any combination of those when the trigger happens.
 """
 import inspect
 import typing
-from curveBase import CurveBase,CurveTimeValue,CurveValueT
+from .curveBase import CurveBase,CurveTimeValue,CurveValueT
 
 
-TimeValueOrCurve=typing.Union[CurveTimeValue,CurveValueT,CurveBase[CurveValueT]]
+TimeValueOrCurve=typing.Union[
+    CurveTimeValue,CurveValueT,CurveBase[CurveValueT]]
 CurveTriggerFunction=typing.Union[
     typing.Callable[[],None],
-    typing.Callable[[TimeValueOrCurve],None],
-    typing.Callable[[TimeValueOrCurve,TimeValueOrCurve],None],
-    typing.Callable[[TimeValueOrCurve,TimeValueOrCurve,TimeValueOrCurve],None]
+    typing.Callable[[
+        TimeValueOrCurve[CurveValueT]],None],
+    typing.Callable[[
+        TimeValueOrCurve[CurveValueT],
+        TimeValueOrCurve[CurveValueT]],None],
+    typing.Callable[[
+        TimeValueOrCurve[CurveValueT],
+        TimeValueOrCurve[CurveValueT],
+        TimeValueOrCurve[CurveValueT]],None]
     ]
 
 
-def callTriggerFunction(triggerFunction:typing.Optional[CurveTriggerFunction],
+def callTriggerFunction(
+    triggerFunction:typing.Optional[CurveTriggerFunction[CurveValueT]],
     time:CurveTimeValue,
     value:CurveValueT,
     curve:CurveBase[CurveValueT]):
@@ -30,10 +38,19 @@ def callTriggerFunction(triggerFunction:typing.Optional[CurveTriggerFunction],
         return
     sig=inspect.signature(triggerFunction)
     hints=typing.get_type_hints(triggerFunction)
-    candidates=[("time",time),("value",value),("curve",curve)]
+    candidates:typing.List[typing.Tuple[str,typing.Any]]=[
+        ("time",time),("value",value),("curve",curve)]
     used:set[str]=set()
     resolvedArgs:list[typing.Any]=[]
-    def _annotationMatchesKind(annotation:typing.Any,kind:str,obj:typing.Any)->bool:
+    def _annotationMatchesKind(
+        annotation:typing.Any,
+        kind:str,
+        obj:typing.Any
+        )->bool:
+        """
+        Check if the given annotation matches the expected kind
+        ("time", "value", or "curve") for the provided object.
+        """
         if annotation is inspect._empty or annotation is typing.Any:
             return False
         origin=typing.get_origin(annotation)
@@ -77,10 +94,11 @@ def callTriggerFunction(triggerFunction:typing.Optional[CurveTriggerFunction],
                 break
         if chosen is None:
             # fallback when annotation is missing/ambiguous
-            while positionalIndex<len(candidates) and candidates[positionalIndex][0] in used:
+            while positionalIndex<len(candidates) \
+                and candidates[positionalIndex][0] in used:
                 positionalIndex+=1
             if positionalIndex>=len(candidates):
-                raise TypeError("Trigger function accepts more than 3 positional arguments.")
+                raise TypeError("Trigger function accepts more than 3 positional arguments.") # noqa: E501 # pylint: disable=line-too-long
             chosen=candidates[positionalIndex]
             positionalIndex+=1
         used.add(chosen[0])
